@@ -1,0 +1,372 @@
+---
+import { Picture, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Wave from '../components/Wave.astro';
+import MapArt from '../components/MapArt.astro';
+import { site, menu, days, hours, reviews } from '../data/site';
+
+import heroWave from '../assets/photos/hero-wave.jpg';
+import lattePour from '../assets/photos/latte-pour.jpg';
+import dough from '../assets/photos/dough.jpg';
+import lattes from '../assets/photos/lattes.jpg';
+import igAerial from '../assets/photos/ig-aerial.jpg';
+import igCups from '../assets/photos/ig-cups.jpg';
+import igCroissant from '../assets/photos/ig-croissant.jpg';
+import igToast from '../assets/photos/ig-toast.jpg';
+import igPup from '../assets/photos/ig-pup.jpg';
+import igSurf from '../assets/photos/ig-surf.jpg';
+
+const euro = (n: number) => '€' + n.toFixed(2);
+const tagLabel = { V: 'Vegetarian', VG: 'Vegan', GF: 'Gluten-free' } as const;
+const t = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+
+const insta = [
+  { src: igAerial, alt: 'Aerial view of Atlantic waves breaking on the sand' },
+  { src: igCroissant, alt: 'Fresh croissants dusted with flour' },
+  { src: igCups, alt: 'Three coffees with latte art raised in a cheers' },
+  { src: igSurf, alt: 'Surfer riding inside a turquoise wave' },
+  { src: igToast, alt: 'Fried egg on avocado sourdough toast' },
+  { src: igPup, alt: 'Golden puppy with a red collar waiting in the café' },
+];
+
+const sand = '#F6EFE3';
+const shell = '#FBF7F0';
+const sea = '#0E3B4F';
+---
+<Base title="Saltwater Coffee — seaside café in Strandhill, Co. Sligo (demo)" description={site.description}>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="logo" href="#main">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30h30v6a13 13 0 0 1-13 13h-4A13 13 0 0 1 14 36z" fill="currentColor"/><path d="M44 33h3a5 5 0 0 1 0 10h-4" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M12 22c4-4 8-4 12 0s8 4 12 0 8-4 12 0" fill="none" stroke="#B5532F" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <span>Saltwater<em>Coffee</em></span>
+      </a>
+      <nav class="top__nav" aria-label="Main">
+        <a href="#menu">Menu</a>
+        <a href="#hours">Hours</a>
+        <a href="#visit">Find us</a>
+        <a class="btn btn--small btn--ghost" href={site.phoneHref}>Call</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="eyebrow">Strandhill · Co. Sligo</p>
+          <h1 id="hero-title">Coffee with<br /><em>salt in the air.</em></h1>
+          <p class="hero__lead">
+            {site.name} — specialty coffee, bakes from our own oven and slow brunches, a few steps from the Atlantic.
+          </p>
+          <p class="status" data-status>
+            <span class="status__dot" aria-hidden="true"></span>
+            <span data-status-text>Open daily · {t(hours.open)}–{t(hours.close)}</span>
+          </p>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#menu">See menu</a>
+            <a class="btn btn--ghost" href={site.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+          </div>
+        </div>
+        <div class="hero__media">
+          <div class="arch">
+            <Picture quality={68}
+              src={heroWave}
+              formats={['avif', 'webp']}
+              widths={[420, 640, 860, 1200]}
+              sizes="(min-width: 900px) 40vw, 76vw"
+              alt="A soft wave rolling onto the shore in the early morning light"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="arch__img"
+            />
+          </div>
+          <div class="hero__cup">
+            <Image quality={68}
+              src={lattePour}
+              widths={[160, 320]}
+              sizes="160px"
+              format="webp"
+              alt="Milk being poured into a latte"
+              loading="lazy"
+            />
+          </div>
+          <p class="hero__note" aria-hidden="true">Dogs, wetsuits &amp; sandy feet welcome</p>
+        </div>
+      </div>
+    </section>
+
+    <Wave bg={sand} color={shell} />
+
+    <!-- ABOUT -->
+    <section class="about" aria-labelledby="about-title">
+      <div class="wrap about__grid">
+        <div class="about__text reveal">
+          <p class="eyebrow">Our place</p>
+          <h2 id="about-title">A warm corner between the dunes and the village.</h2>
+          <p>
+            We open the doors at eight, when the first surfers are coming out of the water and the dog walkers are on
+            their way back from the beach. The bread and bakes go in the oven at six, the coffee is roasted in Ireland,
+            and the window seats look straight out to the waves.
+          </p>
+          <p>Wetsuits, muddy paws and laptops — all welcome. Takeaway cups are compostable; bring your own and get 30c off.</p>
+        </div>
+        <div class="about__media reveal">
+          <Image quality={68} src={dough} widths={[360, 560, 800]} sizes="(min-width: 900px) 30vw, 62vw" format="webp" alt="Hands kneading bread dough on a floured table" class="about__a" />
+          <Image quality={68} src={lattes} widths={[300, 460, 640]} sizes="(min-width: 900px) 22vw, 46vw" format="webp" alt="Cups of latte with leaf latte art among green plants" class="about__b" />
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <div class="menu__head reveal">
+          <p class="eyebrow">Eat &amp; drink</p>
+          <h2 id="menu-title">The menu</h2>
+          <ul class="legend" aria-label="Dietary key">
+            <li><abbr class="tag tag--v" title="Vegetarian">V</abbr> Vegetarian</li>
+            <li><abbr class="tag tag--vg" title="Vegan">VG</abbr> Vegan</li>
+            <li><abbr class="tag tag--gf" title="Gluten-free">GF</abbr> Gluten-free</li>
+          </ul>
+        </div>
+        <nav class="chips" aria-label="Menu sections">
+          {menu.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+        </nav>
+        <div class="menu__grid">
+          {
+            menu.map((s) => (
+              <section class="menu__sec reveal" id={s.id} aria-labelledby={`${s.id}-h`}>
+                <h3 id={`${s.id}-h`}>{s.title}</h3>
+                {s.note && <p class="menu__note">{s.note}</p>}
+                <ul class="items">
+                  {s.items.map((i) => (
+                    <li class="item">
+                      <div class="item__row">
+                        <span class="item__name">
+                          {i.name}
+                          {i.tags?.map((tg) => (
+                            <abbr class={`tag tag--${tg.toLowerCase()}`} title={tagLabel[tg]}>
+                              {tg}
+                            </abbr>
+                          ))}
+                        </span>
+                        <span class="item__dots" aria-hidden="true" />
+                        <span class="item__price">{euro(i.price)}</span>
+                      </div>
+                      {i.desc && <p class="item__meta">{i.desc}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+        <p class="menu__foot">Allergen info for every dish is available at the counter — just ask.</p>
+      </div>
+    </section>
+
+    <Wave bg={shell} color={sand} flip />
+
+    <!-- HOURS + VISIT -->
+    <section class="visit" aria-label="Opening hours and directions">
+      <div class="wrap visit__grid">
+        <div class="hours card reveal" id="hours">
+          <p class="eyebrow">Opening hours</p>
+          <h2>Every day, from eight.</h2>
+          <table class="hours__table">
+            <caption class="sr-only">Weekly opening hours</caption>
+            <tbody>
+              {
+                days.map((d, i) => (
+                  <tr data-day={i}>
+                    <th scope="row">
+                      {d}
+                      <span class="today-badge">Today</span>
+                    </th>
+                    <td>
+                      {t(hours.open)} – {t(hours.close)}
+                      {i >= 5 && <sup aria-hidden="true">*</sup>}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="hours__note"><span aria-hidden="true">* </span>Summer weekends (June–August) we stay open until {t(hours.summerWeekendClose)}.</p>
+          <p class="hours__note">Kitchen closes 30 minutes before we do. Bank holidays: 9:00–16:00.</p>
+        </div>
+
+        <div class="find reveal" id="visit">
+          <p class="eyebrow">Find us</p>
+          <h2>On Shore Road, by the beach.</h2>
+          <a class="map" href={site.mapsUrl} target="_blank" rel="noopener" aria-label="Open in Google Maps: Saltwater Coffee, Shore Road (opens in a new tab)">
+            <MapArt />
+            <span class="map__cta">Open in Google Maps ↗</span>
+          </a>
+          <address class="find__addr">
+            {site.address.street}, {site.address.locality}, {site.address.region}, {site.address.country}
+          </address>
+          <ul class="find__list">
+            <li><strong>Parking:</strong> free public car park on the seafront, a two-minute walk away.</li>
+            <li><strong>From Sligo town:</strong> about 15 minutes by car; follow signs for Strandhill and the beach.</li>
+            <li><strong>On foot or bike:</strong> bike rack outside; step-free entrance and an accessible toilet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <Wave bg={sand} color={sea} />
+    <section class="reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <p class="eyebrow eyebrow--light">Kind words</p>
+        <h2 id="reviews-title">What people say after a swim</h2>
+        <p class="reviews__demo">Sample reviews — demo content for this concept site.</p>
+        <ul class="reviews__list">
+          {
+            reviews.map((r) => (
+              <li class="review reveal">
+                <blockquote>
+                  <p>“{r.text}”</p>
+                </blockquote>
+                <p class="review__by">{r.name}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+    <Wave bg={sea} color={sand} flip />
+
+    <!-- INSTAGRAM -->
+    <section class="insta" aria-labelledby="insta-title">
+      <div class="wrap">
+        <div class="insta__head reveal">
+          <div>
+            <p class="eyebrow">From the counter</p>
+            <h2 id="insta-title">Follow along on Instagram</h2>
+          </div>
+          <a class="btn btn--ghost" href={site.instagram} target="_blank" rel="noopener">Follow us</a>
+        </div>
+        <ul class="insta__grid">
+          {
+            insta.map((p) => (
+              <li class="reveal">
+                <a href={site.instagram} target="_blank" rel="noopener" aria-label={`${p.alt} — view on Instagram`}>
+                  <Image quality={68} src={p.src} widths={[200, 320, 480]} sizes="(min-width: 900px) 15vw, 31vw" format="webp" alt="" loading="lazy" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div>
+        <p class="logo logo--light"><span>Saltwater<em>Coffee</em></span></p>
+        <p class="foot__tag">{site.tagline}</p>
+      </div>
+      <div>
+        <h2 class="foot__h">Visit</h2>
+        <address>
+          {site.address.street}<br />{site.address.locality}, {site.address.region}<br />{site.address.country}
+        </address>
+      </div>
+      <div>
+        <h2 class="foot__h">Contact</h2>
+        <p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <div>
+        <h2 class="foot__h">Hours</h2>
+        <p>Daily {t(hours.open)}–{t(hours.close)}<br />Summer weekends till {t(hours.summerWeekendClose)}</p>
+        <p class="foot__social">
+          <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+          <a href={site.facebook} target="_blank" rel="noopener">Facebook</a>
+        </p>
+      </div>
+    </div>
+    <p class="foot__demo wrap">
+      Concept project · fictional business · designed &amp; built by <a href={site.demoUrl}>fovae.dev</a>
+    </p>
+  </footer>
+
+  <nav class="dock" aria-label="Quick actions">
+    <a href={site.phoneHref}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      Call
+    </a>
+    <a href={site.mapsUrl} target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      Directions
+    </a>
+    <a href="#menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/></svg>
+      Menu
+    </a>
+  </nav>
+
+  <script>
+    // Opening status + today's row, computed in Europe/Dublin time.
+    import { hours } from '../data/site';
+
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Dublin',
+      weekday: 'short',
+      month: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(get('weekday'));
+    const month = Number(get('month'));
+    const now = Number(get('hour')) * 60 + Number(get('minute'));
+    const fmt = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+    const closeOn = (d: number) =>
+      d >= 5 && hours.summerMonths.includes(month) ? hours.summerWeekendClose : hours.close;
+
+    const close = closeOn(day);
+    const open = now >= hours.open && now < close;
+    const status = document.querySelector<HTMLElement>('[data-status]');
+    const text = document.querySelector<HTMLElement>('[data-status-text]');
+    if (status && text) {
+      status.classList.add(open ? 'is-open' : 'is-closed');
+      text.textContent = open
+        ? `Open now · until ${fmt(close)}`
+        : `Closed · opens ${fmt(hours.open)}${now >= close ? ' tomorrow' : ''}`;
+    }
+
+    document.querySelectorAll<HTMLTableRowElement>('[data-day]').forEach((row) => {
+      const d = Number(row.dataset.day);
+      if (d === day) row.classList.add('is-today');
+      if (d >= 5 && hours.summerMonths.includes(month)) {
+        const cell = row.querySelector('td');
+        if (cell) cell.firstChild!.textContent = `${fmt(hours.open)} – ${fmt(hours.summerWeekendClose)}`;
+      }
+    });
+
+    // Gentle reveal on scroll.
+    const items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((el) => el.classList.add('is-in'));
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      items.forEach((el) => io.observe(el));
+    }
+  </script>
+</Base>

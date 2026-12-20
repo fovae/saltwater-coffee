@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Internal docs — not for the public repo
+CLAUDE.md
+BRIEF.md
+REPORT.md
+HQ_NOTES.md
+.env
+.env.*

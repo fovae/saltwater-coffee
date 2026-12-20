@@ -1,0 +1,74 @@
+{
+ "d-hero": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   720,
+   1440,
+   2880
+  ]
+ },
+ "d-menu": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   720,
+   1440,
+   2880
+  ]
+ },
+ "d-visit": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   720,
+   1440,
+   2880
+  ]
+ },
+ "d-reviews": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   720,
+   1440,
+   2880
+  ]
+ },
+ "m-hero": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   393,
+   786,
+   1179
+  ]
+ },
+ "m-menu": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   393,
+   786,
+   1179
+  ]
+ },
+ "m-hours": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   393,
+   786,
+   1179
+  ]
+ },
+ "m-visit": {
+  "bg": "#f6efe3",
+  "light": true,
+  "sizes": [
+   393,
+   786,
+   1179
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+# Demo concept — fictional business. Please do not index.
+User-agent: *
+Disallow: /

@@ -1,0 +1,37 @@
+---
+/** Soft "tide line" divider. `color` = fill of the section below, `bg` = section above. */
+interface Props {
+  color: string;
+  bg: string;
+  flip?: boolean;
+}
+const { color, bg, flip = false } = Astro.props;
+---
+<div class="wave" style={`background:${bg}`} aria-hidden="true">
+  <svg viewBox="0 0 1440 80" preserveAspectRatio="none" style={flip ? 'transform:scaleX(-1)' : undefined}>
+    <path
+      d="M0 46c120-22 240-30 360-14s240 40 360 30 240-44 360-46 240 24 360 26v38H0z"
+      fill={color}
+    />
+    <path
+      d="M0 58c140-18 260-20 380-6s250 30 370 20 230-34 350-34 230 18 340 20"
+      fill="none"
+      stroke={color}
+      stroke-opacity=".35"
+      stroke-width="2"
+      transform="translate(0 -14)"
+    />
+  </svg>
+</div>
+
+<style>
+  .wave {
+    line-height: 0;
+    margin-top: -1px;
+  }
+  .wave svg {
+    display: block;
+    width: 100%;
+    height: clamp(28px, 5vw, 64px);
+  }
+</style>
