@@ -18,6 +18,14 @@ import igSurf from '../assets/photos/ig-surf.jpg';
 
 const euro = (n: number) => '€' + n.toFixed(2);
 const tagLabel = { V: 'Vegetarian', VG: 'Vegan', GF: 'Gluten-free' } as const;
+
+// Line icons for the menu chips (24px grid, 1.5px stroke).
+const chipIcons: Record<string, string> = {
+  coffee: 'M4.5 9.5h11v3.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM15.5 10.5h1.25a2.5 2.5 0 0 1 0 5H15M8 3.5c0 1.25 1 1.5 1 3M12 3.5c0 1.25 1 1.5 1 3M3.5 21h14',
+  brunch: 'M7.5 5.5c2.75-2 6.5-1.75 8.75.5s4.75 3 3.75 6.75-4 6-7.75 6-7.5-1-8.5-4.75 1-6.5 3.75-8.5zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  bakes: 'M6 19.5V11a3.5 3.5 0 0 1-.5-7h13a3.5 3.5 0 0 1-.5 7v8.5zM9.5 8l1.5 2M13 8l1.5 2',
+  drinks: 'M6 8h12l-1.5 12.5h-9zM6.5 12h11M13.5 8l2-4.5h3',
+};
 const t = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
 const insta = [
@@ -131,8 +139,22 @@ const sea = '#0E3B4F';
             <li><abbr class="tag tag--gf" title="Gluten-free">GF</abbr> Gluten-free</li>
           </ul>
         </div>
-        <nav class="chips" aria-label="Menu sections">
-          {menu.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+        <div class="chips-sentinel" data-chips-sentinel aria-hidden="true"></div>
+        <nav class="chips" aria-label="Menu sections" data-chips>
+          <div class="chips__track" data-chips-track>
+            <span class="chips__blob" data-chips-blob aria-hidden="true"></span>
+            {
+              menu.map((s) => (
+                <a class="chip" href={`#${s.id}`} data-chip={s.id}>
+                  <svg class="chip__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={chipIcons[s.id]} />
+                  </svg>
+                  <span>{s.title}</span>
+                </a>
+              ))
+            }
+          </div>
+          <span class="chips__progress" data-chips-progress aria-hidden="true"></span>
         </nav>
         <div class="menu__grid">
           {
@@ -145,12 +167,16 @@ const sea = '#0E3B4F';
                     <li class="item">
                       <div class="item__row">
                         <span class="item__name">
-                          {i.name}
-                          {i.tags?.map((tg) => (
-                            <abbr class={`tag tag--${tg.toLowerCase()}`} title={tagLabel[tg]}>
-                              {tg}
-                            </abbr>
-                          ))}
+                          {i.name}{' '}
+                          {i.tags && (
+                            <span class="item__tags">
+                              {i.tags.map((tg) => (
+                                <abbr class={`tag tag--${tg.toLowerCase()}`} title={tagLabel[tg]}>
+                                  {tg}
+                                </abbr>
+                              ))}
+                            </span>
+                          )}
                         </span>
                         <span class="item__dots" aria-hidden="true" />
                         <span class="item__price">{euro(i.price)}</span>
@@ -349,6 +375,107 @@ const sea = '#0E3B4F';
         if (cell) cell.firstChild!.textContent = `${fmt(hours.open)} – ${fmt(hours.summerWeekendClose)}`;
       }
     });
+
+    // Menu chips (phones): stuck state, scrollspy blob, auto-centering, edge fades, progress line.
+    const chips = document.querySelector<HTMLElement>('[data-chips]');
+    const track = document.querySelector<HTMLElement>('[data-chips-track]');
+    const blob = document.querySelector<HTMLElement>('[data-chips-blob]');
+    const bar = document.querySelector<HTMLElement>('[data-chips-progress]');
+    const sentinel = document.querySelector<HTMLElement>('[data-chips-sentinel]');
+    if (chips && track && blob && bar && sentinel) {
+      const phone = matchMedia('(max-width: 899px)');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const links = [...track.querySelectorAll<HTMLAnchorElement>('[data-chip]')];
+      const sections = links.map((a) => document.getElementById(a.dataset.chip ?? '')).filter(Boolean) as HTMLElement[];
+      let active = -1;
+      let queued = false;
+
+      const fades = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        track.classList.toggle('is-scrolled', track.scrollLeft > 4);
+        track.classList.toggle('is-end', track.scrollLeft >= max - 4);
+      };
+
+      const placeBlob = (instant = false) => {
+        const a = links[active];
+        if (!a) return blob.classList.remove('is-on');
+        if (instant) blob.style.transition = 'none';
+        blob.style.width = `${a.offsetWidth}px`;
+        blob.style.transform = `translateX(${a.offsetLeft}px)`;
+        blob.classList.add('is-on');
+        if (instant) {
+          void blob.offsetWidth;
+          blob.style.transition = '';
+        }
+      };
+
+      const setActive = (i: number) => {
+        if (i === active) return;
+        const first = active === -1;
+        active = i;
+        links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+        placeBlob(first);
+        const a = links[i];
+        // Horizontal only: Element.scrollTo on the track never moves the page vertically.
+        track.scrollTo({
+          left: a.offsetLeft - (track.clientWidth - a.offsetWidth) / 2,
+          behavior: reduce.matches || first ? 'auto' : 'smooth',
+        });
+      };
+
+      const update = () => {
+        queued = false;
+        if (!phone.matches) return;
+        // A section counts as current once its top is within 24px under the panel (anchor taps land ~12px under it).
+        const line = chips.getBoundingClientRect().bottom + 24;
+        // Read all geometry first, then write, to avoid forced reflows.
+        const rects = sections.map((s) => s.getBoundingClientRect());
+        let i = 0;
+        rects.forEach((r, j) => {
+          if (r.top <= line) i = j;
+        });
+        const p = Math.min(1, Math.max(0, (line - rects[i].top) / rects[i].height));
+        bar.style.transform = `scaleX(${p.toFixed(3)})`;
+        setActive(i);
+      };
+      const queue = () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      };
+
+      new IntersectionObserver(([e]) => {
+        const stuck = phone.matches && !e.isIntersecting && e.boundingClientRect.top < 0;
+        if (stuck === chips.classList.contains('is-stuck')) return;
+        chips.classList.toggle('is-stuck', stuck);
+      }).observe(sentinel);
+
+      const setMode = () => {
+        const on = phone.matches;
+        chips.classList.toggle('has-spy', on);
+        if (!on) {
+          active = -1;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          chips.classList.remove('is-stuck');
+          blob.classList.remove('is-on');
+        } else {
+          update();
+          fades();
+        }
+      };
+
+      addEventListener('scroll', queue, { passive: true });
+      track.addEventListener('scroll', fades, { passive: true });
+      addEventListener('resize', () => {
+        placeBlob(true);
+        fades();
+        queue();
+      });
+      phone.addEventListener('change', setMode);
+      document.fonts?.ready.then(() => placeBlob(true));
+      setMode();
+    }
 
     // Gentle reveal on scroll.
     const items = document.querySelectorAll('.reveal');

@@ -13,7 +13,7 @@ const setups = [
   { prefix: 'd', viewport: { width: 1440, height: 900 }, scale: 2, sizes: [720, 1440, 2880],
     screens: { hero: null, menu: '#menu', visit: '.visit', reviews: '.reviews' } },
   { prefix: 'm', viewport: { width: 393, height: 852 }, scale: 3, sizes: [393, 786, 1179], mobile: true,
-    screens: { hero: null, menu: '#menu', hours: '#hours', visit: '#visit' } },
+    screens: { hero: null, menu: ['#bakes', 65], hours: '#hours', visit: '#visit' } },
 ];
 
 const meta = {};
@@ -31,11 +31,13 @@ for (const s of setups) {
   });
   await page.evaluate(() => document.fonts.ready);
   for (const [name, sel] of Object.entries(s.screens)) {
-    await page.evaluate((sel) => {
-      const top = sel ? document.querySelector(sel).getBoundingClientRect().top + scrollY - 12 : 0;
+    // sel: CSS selector (lands 12px below the top) or [selector, px below the top].
+    const [q, gap] = Array.isArray(sel) ? sel : [sel, 12];
+    await page.evaluate(([q, gap]) => {
+      const top = q ? document.querySelector(q).getBoundingClientRect().top + scrollY - gap : 0;
       scrollTo({ top, behavior: 'instant' });
-    }, sel);
-    await page.waitForTimeout(400);
+    }, [q, gap]);
+    await page.waitForTimeout(700);
     const buf = await page.screenshot();
     const key = `${s.prefix}-${name}`;
     for (const w of s.sizes) {
